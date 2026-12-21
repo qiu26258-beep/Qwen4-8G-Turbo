@@ -32,6 +32,7 @@ from qwen_local.lowbit_engine import (
     verify_package,
 )
 from qwen_local.response_store import Record, ResponseStore, inputs as normalize_record_inputs
+from qwen_local.opencode_windows import Windows as OpenCodeWindows
 from qwen_local.session import (
     DEFAULT_EFFORT,
     DEFAULT_MAX_OUTPUT_TOKENS,
@@ -107,6 +108,7 @@ class Service(ThreadingHTTPServer):
         super().__init__((host, port), Handler)
         self.worker = worker
         self.idle = idle
+        self.opencode_windows = OpenCodeWindows(self.server_port)
         self.gate = threading.Lock()
         self.dispatch = Dispatch(self.gate, getattr(worker, "slots", 1))
         self.max_queue = max(1, max_queue)
@@ -178,6 +180,7 @@ class Service(ThreadingHTTPServer):
                     self.gate.release()
 
             threading.Thread(target=recover, daemon=True).start()
+        self.opencode_windows.release_if_idle(self)
         if self.idle and time.monotonic() - self.worker.last_used > self.idle and self.dispatch.maintenance():
             try:
                 if self.worker.proc and time.monotonic() - self.worker.last_used > self.idle:
@@ -717,6 +720,10 @@ class Handler(BaseHTTPRequestHandler):
             self.resource("cancel")
             return
 
+        if (self.route in ("/responses", "/v1/responses")
+                and self.client_address[0] == "127.0.0.1"
+                and self.headers.get("X-Qwen-Client") == "opencode"):
+            self.server.opencode_windows.cli.set()
         is_compact = self.route == "/v1/responses/compact"
         responses = self.route in ("/responses", "/v1/responses", "/v1/responses/input_tokens") or is_compact
         upload = self.route == "/v1/files"

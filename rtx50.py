@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 from qwen_local import lowbit_engine as engine
+from qwen_local.opencode_windows import startup_lock, window
 from setup_tools.build_sm120 import ROOT, WORK, build
 
 PACK = "TRIPqing/Qwen4-8G-Turbo-Win64/resolve/b2b2b0f5c172d74ecf44db8c5e983099e8055d35"
@@ -57,6 +58,7 @@ def configure():
                       QWEN_VRAM_RESERVE_MIB="896")
     provider = {
         "name": "Qwen4 SM120",
+        "headers": {"X-Qwen-Client": "opencode"},
         "package": "@opencode/ai/providers/openai-compatible/responses",
         "settings": {
             "baseURL": ENDPOINT + "/v1", "apiKey": "{file:" + KEY.as_posix() + "}",
@@ -106,7 +108,13 @@ def opencode(project, prompt):
         raise RuntimeError("Install @opencode/cli and reopen PowerShell.")
     if not project.is_dir():
         raise ValueError(f"Missing project folder: {project}")
-    start()
+    with window(PORT):
+        with startup_lock(PORT):
+            start()
+        return run_client(exe, project, prompt)
+
+
+def run_client(exe, project, prompt):
     env = dict(os.environ, OPENCODE_CONFIG=str(CONFIG))
     env.pop("QWEN_API_KEY", None)
     args = ["run", "--standalone", "--model", "qwen-sm120/" + MODEL, prompt] if prompt else ["--standalone"]

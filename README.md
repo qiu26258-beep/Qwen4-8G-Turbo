@@ -123,7 +123,11 @@ $code
 
 服务不支持 `/v1/chat/completions`。如果看到这个路径的 404，请检查 [OpenCode 提供方配置](https://opencode.ai/docs/providers/) 中的 Responses 协议。
 
-退出 OpenCode 后，服务在空闲 15 分钟后卸载模型。需要立即释放显存时执行以下命令。
+启动器为每个窗口使用独立的 OpenCode 进程。退出最后一个窗口或最后一条单次命令结束后，本机服务会等待约 2 秒，确认没有排队或正在执行的请求，再卸载模型。直接关闭终端也能通过启动进程的身份检测触发回收。API 仍会监听本机端口，下一次使用会重新加载模型。
+
+若自行配置 OpenCode，可在本地提供方上设置 `"headers": {"X-Qwen-Client": "opencode"}`。服务收到带标记的本机请求后会检查同一用户的 OpenCode 客户端，忽略后台 `serve` 进程。其他项目仍有 OpenCode 客户端时也可能延迟卸载。空闲 15 分钟的回收机制仍然生效。
+
+需要连同 API 一起停止时执行以下命令。
 
 ~~~powershell
 .\.venv\Scripts\python.exe rtx50.py stop
