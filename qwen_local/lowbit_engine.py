@@ -1,4 +1,4 @@
-"""Native Qwen4 SM89 production engine configuration and package verification."""
+"""Fork: verify local SM120 builds using their own SHA-256 manifest."""
 
 import contextlib
 import hashlib
@@ -162,6 +162,9 @@ def production_files():
         yield path, local[path.name]
     info_name = "build-info.json" if IS_WINDOWS else "build-info-linux.json"
     info_path = BASE.parent / "native" / info_name
+    sm120 = BASE.parent / ".rtx50" / "build-sm120.json"
+    if IS_WINDOWS and sm120.is_file():
+        info_path = sm120
     if info_path.is_file():
         yield LOCAL_ENGINE, json.loads(info_path.read_bytes())["installed_sha256"]
 

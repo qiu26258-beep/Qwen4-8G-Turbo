@@ -1,4 +1,4 @@
-"""Production service lifecycle manager and CLI client for Qwen4 Responses API."""
+"""Fork: use GET for health, bind locally and allow long Responses requests."""
 
 import argparse
 import json
@@ -63,7 +63,7 @@ def get(route="/v1/health", admin=None, *, timeout=3):
             route = "/health"
     if key := _active_api_key():
         headers["Authorization"] = "Bearer " + key
-    req = urllib.request.Request(ENDPOINT + route, data=b"" if admin else None, headers=headers)
+    req = urllib.request.Request(ENDPOINT + route, data=b"" if admin and route in ("/shutdown", "/warm") else None, headers=headers)
     try:
         with HTTP.open(req, timeout=timeout) as r:
             return json.load(r)
@@ -71,7 +71,7 @@ def get(route="/v1/health", admin=None, *, timeout=3):
         raise RuntimeError(
             f"Endpoint returned HTTP {e.code}. Verify QWEN_API_KEY and port {PORT}."
         ) from None
-    except (urllib.error.URLError, TimeoutError):
+    except (urllib.error.URLError, TimeoutError, ConnectionResetError):
         return None
 
 
@@ -257,7 +257,7 @@ def ask(args):
         ENDPOINT + "/v1/responses", data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers=headers
     )
     try:
-        with HTTP.open(req, timeout=300) as r:
+        with HTTP.open(req, timeout=3600) as r:
             for line in r:
                 if not line.startswith(b"data: "):
                     continue
@@ -334,7 +334,7 @@ def main():
     p.add_argument("command", choices=["start", "stop", "status", "check", "ask"])
     p.add_argument("prompt", nargs="?")
     p.add_argument("--file", type=Path)
-    p.add_argument("--host", default=os.getenv("QWEN_HOST", "0.0.0.0"))
+    p.add_argument("--host", default=os.getenv("QWEN_HOST", "127.0.0.1"))
     p.add_argument("--port", type=int, default=PORT)
     p.add_argument("--allow-anonymous", action="store_true")
     p.add_argument("--max-queue", type=int, default=64)

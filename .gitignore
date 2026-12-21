@@ -27,3 +27,6 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 Thumbs.db
+# Local SM120 build and install
+.rtx50/
+config/opencode.local.json

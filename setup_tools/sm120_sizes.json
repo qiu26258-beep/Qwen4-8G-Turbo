@@ -1,0 +1,17 @@
+{
+  "mmproj-BF16.gguf": 902822144,
+  "strata-vision.exe": 5222400,
+  "cublas64_13.dll": 45290096,
+  "cublasLt64_13.dll": 462043760,
+  "Qwen4-35B-A3B-Uncensored-Heretic-v3-Q4_K_Pure-00001-of-00002.gguf": 21346885728,
+  "Qwen4-35B-A3B-Uncensored-Heretic-v3-Q4_K_Pure-00002-of-00002.gguf": 11520258240,
+  "Qwen4-35B-A3B-ngram-Q8_0.gguf": 21760487616,
+  "model.safetensors": 790326352,
+  "config.json": 2072,
+  "heretic-v3-q4k-pure.prof": 175866,
+  "draft_vocab.bin": 425196,
+  "encoding_qwen4.py": 32745,
+  "tokenization_qwen4.py": 14766,
+  "tiktoken.model": 4827458,
+  "tokenizer_config.json": 7334
+}
